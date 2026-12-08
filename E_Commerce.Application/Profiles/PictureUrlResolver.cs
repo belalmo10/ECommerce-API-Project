@@ -18,7 +18,6 @@ namespace E_Commerce.Application.Profiles
             var baseUrl = _urlSettings.BaseUrl.TrimEnd('/');
             var path = source.PictureUrl.TrimStart('/');
             return $"{baseUrl}/Files/{path}";
-
         }
     }
 

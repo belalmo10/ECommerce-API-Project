@@ -1,6 +1,7 @@
 ﻿using E_Commerce.Domain.Common;
 using E_Commerce.Domain.Contracts;
 using E_Commerce.Infrastructure.Data;
+using E_Commerce.Infrastructure.Specifiacations;
 using Microsoft.EntityFrameworkCore;
 
 namespace E_Commerce.Infrastructure.Repositories
@@ -18,6 +19,12 @@ namespace E_Commerce.Infrastructure.Repositories
             _context.Set<TEntity>().Add(entity);
         }
 
+        public async Task<int> CountAsync(ISpecification<TEntity , TKey> spec , CancellationToken ct)
+        {
+            var query = SpecificationEvaluator.CreateQuery(_context.Set<TEntity>() , spec);
+            return await query.CountAsync(ct);
+        }
+
         public void Delete(TEntity entity)
         {
             _context.Set<TEntity>().Remove(entity);
@@ -28,9 +35,24 @@ namespace E_Commerce.Infrastructure.Repositories
             return await _context.Set<TEntity>().ToListAsync(ct);
         }
 
+        public async Task<IReadOnlyList<TEntity>> GetAllAsync(ISpecification<TEntity , TKey> spec , CancellationToken ct)
+        {
+
+            var query = SpecificationEvaluator.CreateQuery(_context.Set<TEntity>() , spec);
+
+            return await query.ToListAsync(ct);
+        }
+
         public async Task<TEntity?> GetByIdAsync(TKey id , CancellationToken ct = default)
         {
             return await _context.Set<TEntity>().FindAsync(id , ct);
+        }
+
+        public async Task<TEntity?> GetByIdAsync(ISpecification<TEntity , TKey> spec , CancellationToken ct = default)
+        {
+            var query = SpecificationEvaluator.CreateQuery(_context.Set<TEntity>() , spec);
+
+            return await query.FirstOrDefaultAsync();
         }
 
         public void Update(TEntity entity)
