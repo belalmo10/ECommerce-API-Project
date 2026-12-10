@@ -1,6 +1,6 @@
 ﻿namespace E_Commerce.Application.Common
 {
-    public class PaginatedResult<TEntity>
+    public sealed class PaginatedResult<TEntity>
     {
         public int PageSize { get; }
         public int PageIndex { get; }

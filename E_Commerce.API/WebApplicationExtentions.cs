@@ -11,6 +11,7 @@ namespace E_Commerce.API
             var seeder = scope.ServiceProvider.GetRequiredKeyedService<IDataSeeder>("Catalog");
 
             await seeder.SeedDataAsync();
+
             return app;
         }
     }
