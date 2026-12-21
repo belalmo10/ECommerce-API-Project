@@ -1,6 +1,7 @@
 ﻿using E_Commerce.Application.Common;
 using E_Commerce.Application.Common.Enum;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace E_Commerce.API.Controllers
 {
@@ -48,6 +49,12 @@ namespace E_Commerce.API.Controllers
             };
 
             return new ObjectResult(problem) { StatusCode = statusCode };
+        }
+
+        protected string GetEmailFromToken()
+        {
+            // Can Return Null Only If Email Get From External Resource And Email Not One OF Claims That This Service Return When Create Token 
+            return User.FindFirstValue(ClaimTypes.Email) ?? throw new UnauthorizedAccessException("No Email Claim Found");
         }
     }
 }

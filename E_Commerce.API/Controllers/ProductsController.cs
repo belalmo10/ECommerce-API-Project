@@ -2,6 +2,7 @@
 using E_Commerce.Application.Common;
 using E_Commerce.Application.Contracts;
 using E_Commerce.Application.DTOs.Products;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace E_Commerce.API.Controllers
@@ -14,6 +15,7 @@ namespace E_Commerce.API.Controllers
         {
             _productService = productService;
         }
+
         [HttpGet]
         [RadisCache(90)]
         public async Task<ActionResult<PaginatedResult<ProductDto>>> GetAllProducts([FromQuery] ProductQueryParams queryParams , CancellationToken ct = default)
@@ -22,6 +24,8 @@ namespace E_Commerce.API.Controllers
             return ToActionResult(products);
         }
 
+
+        [Authorize]
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(ProductDto) , StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails) , StatusCodes.Status404NotFound)]

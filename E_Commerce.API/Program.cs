@@ -2,6 +2,7 @@
 using E_Commerce.Application;
 using E_Commerce.Application.Profiles;
 using E_Commerce.Infrastructure;
+using E_Commerce.Infrastructure.Identity.Service;
 using Microsoft.Extensions.FileProviders;
 
 namespace E_Commerce.API
@@ -20,6 +21,7 @@ namespace E_Commerce.API
             builder.Services.AddSwaggerGen();
             builder.Services.AddInfrastructureServices(builder.Configuration);
             builder.Services.Configure<UrlSettings>(builder.Configuration.GetSection("UrlSettings"));
+            builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JWT"));
             builder.Services.AddApplicationService();
             var app = builder.Build();
 

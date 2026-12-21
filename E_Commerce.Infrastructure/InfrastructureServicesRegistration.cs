@@ -1,14 +1,19 @@
-﻿using E_Commerce.Domain.Contracts;
+﻿using E_Commerce.Application.Contracts;
+using E_Commerce.Domain.Contracts;
 using E_Commerce.Infrastructure.Data;
 using E_Commerce.Infrastructure.DataSeeding;
 using E_Commerce.Infrastructure.Identity.Data;
 using E_Commerce.Infrastructure.Identity.Entities;
+using E_Commerce.Infrastructure.Identity.Service;
 using E_Commerce.Infrastructure.Repositories;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
+using System.Text;
 
 namespace E_Commerce.Infrastructure
 {
@@ -40,6 +45,33 @@ namespace E_Commerce.Infrastructure
             services.AddIdentityCore<ApplicationUser>()
                     .AddRoles<IdentityRole>()
                     .AddEntityFrameworkStores<StoreIdentityDbContext>();
+
+            services.AddScoped<IIdentityService , IdentityService>();
+            services.AddScoped<ITokenService , TokenService>();
+
+            var jwtSettind = configuration.GetSection("JWT").Get<JwtSettings>()
+                                         ?? throw new InvalidOperationException("JWT Setting Is Missing");
+
+            services.AddAuthentication(opt =>
+            {
+                opt.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                opt.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            }).AddJwtBearer(opt =>
+            {
+                opt.SaveToken = true;
+                opt.TokenValidationParameters = new TokenValidationParameters()
+                {
+                    ValidateIssuer = true ,
+                    ValidIssuer = jwtSettind.Issuer ,
+                    ValidateAudience = true ,
+                    ValidAudience = jwtSettind.Audience ,
+                    ValidateLifetime = true ,
+                    RequireExpirationTime = true ,
+                    ValidateIssuerSigningKey = true ,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettind.SecretKey)) ,
+                    ClockSkew = TimeSpan.Zero
+                };
+            });
 
             return services;
         }
