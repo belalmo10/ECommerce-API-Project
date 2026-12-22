@@ -39,7 +39,7 @@ namespace E_Commerce.API.Attributes
             var executedContext = await next.Invoke();
             if ( executedContext.Result is OkObjectResult { Value: not null } ok )
             {
-                await cacheService.SetDataAsync(cacheKey , ok , TimeSpan.FromSeconds(_radisDuration));
+                await cacheService.SetDataAsync(cacheKey , ok.Value , TimeSpan.FromSeconds(_radisDuration));
             }
         }
 

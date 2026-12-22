@@ -10,9 +10,10 @@ namespace E_Commerce.Application.DTOs.Baskets
 
         public string ProductName { get; set; } = default!;
         public string PictureUrl { get; set; } = default!;
+
         [Range(1 , double.MaxValue)]
         public decimal Price { get; set; }
-        [Range(1 , 50)]
+        [Range(1 , 100 , ErrorMessage = "Quantity must be between 1 and 100")]
         public int Quantity { get; set; }
     }
 }
