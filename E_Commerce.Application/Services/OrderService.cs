@@ -32,6 +32,14 @@ namespace E_Commerce.Application.Services
             if ( basket.Items.Count == 0 )
                 return Result<OrderToReturnDto>.Fail(Error.NotFound("No Item Not Found" , $"Basket With Id {orderDto.basketId} Not ContainAny Item"));
 
+
+            var orderRepo = _unitOfWork.GetRepository<Order , Guid>();
+            var productRepo = _unitOfWork.GetRepository<Product , int>();
+            var existingOrder = await orderRepo.GetByIdAsync(new PaymentIntentSpec(basket.PaymentIntentId) , ct);
+            if ( existingOrder != null )
+                orderRepo.Delete(existingOrder);
+
+
             // Creates a list of order items by fetching product details from the database and validating each product.
             var OrderItems = new List<OrderItem>(basket.Items.Count);
             var productIds = basket.Items.Select(b => b.Id).ToHashSet();
@@ -40,7 +48,7 @@ namespace E_Commerce.Application.Services
             foreach ( var item in basket.Items )
             {
                 if ( !products.TryGetValue(item.Id , out var product) )
-                    return Result<OrderToReturnDto>.Fail(Error.NotFound("Product Not Found" , $"Product With Id {orderDto.basketId} Not Found"));
+                    return Result<OrderToReturnDto>.Fail(Error.NotFound("Product Not Found" , $"Product With Id {item.Id} Not Found"));
 
                 OrderItems.Add(new OrderItem()
                 {
@@ -67,7 +75,7 @@ namespace E_Commerce.Application.Services
             // SubTotal 
             var subTotal = OrderItems.Sum(b => b.Price * b.Quantity);
 
-            var order = new Order(email , Address , OrderItems , deliveryMethod , subTotal);
+            var order = new Order(basket.PaymentIntentId , email , Address , OrderItems , deliveryMethod , subTotal);
 
             _unitOfWork.GetRepository<Order , Guid>().Add(order);
             var res = await _unitOfWork.SaveChangeAsync(ct);

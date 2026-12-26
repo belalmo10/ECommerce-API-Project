@@ -4,6 +4,7 @@ namespace E_Commerce.Domain.Entities.Orders
 {
     public class Order : BaseEntity<Guid>
     {
+        public string PaymentIntentId { get; set; }
         public string BuyerEmail { get; set; } = default!;
         public OrderAddress ShipToAddress { get; set; } = default!;
         public ICollection<OrderItem> Items { get; set; } = [];
@@ -18,8 +19,9 @@ namespace E_Commerce.Domain.Entities.Orders
         {
 
         }
-        public Order(string buyerEmail , OrderAddress shipToAddress , ICollection<OrderItem> items , DeliveryMethod deliveryMethod , decimal subTotal)
+        public Order(string paymentIntentId , string buyerEmail , OrderAddress shipToAddress , ICollection<OrderItem> items , DeliveryMethod deliveryMethod , decimal subTotal)
         {
+            PaymentIntentId = paymentIntentId;
             BuyerEmail = buyerEmail;
             ShipToAddress = shipToAddress;
             Items = items;
